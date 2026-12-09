@@ -8,10 +8,37 @@
   <meta name="description" content="6 வயது தமிழ் குழந்தைகளுக்கான தனித்தனி கூட்டல், கழித்தல், பெருக்கல், வகுத்தல் பாதைகள் — நிஜப் படங்கள் மற்றும் இனிய தமிழ் குரலுடன்." />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
+    :root {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --muted-foreground: #475569;
+      color-scheme: light dark;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0f172a;
+        --foreground: #f8fafc;
+        --card: #1e293b;
+        --border: #334155;
+        --muted-foreground: #94a3b8;
+      }
+    }
+
     body {
       font-family: 'Noto Sans Tamil', 'Tamil Sangam MN', 'Nirmala UI', ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, sans-serif;
       line-height: 1.55;
       -webkit-tap-highlight-color: transparent;
+      background-color: var(--background);
+      color: var(--foreground);
+    }
+
+    #celebrate-modal > div,
+    #sticker-modal > div {
+      background-color: var(--card);
+      color: var(--foreground);
     }
 
     @keyframes popIn {
@@ -304,8 +331,8 @@
     <!-- =================================================================== -->
     <!-- JOYFUL CELEBRATION & 3-TAP MYSTERY GIFT BOX OVERLAY                 -->
     <!-- =================================================================== -->
-    <div id="celebrate-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
-      <div class="bg-[var(--card)] border-2 border-emerald-500 rounded-3xl p-5 sm:p-7 max-w-md w-full text-center space-y-3.5 anim-pop shadow-xl max-h-[90vh] overflow-y-auto">
+    <div id="celebrate-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-[var(--card)] border-2 border-emerald-500 rounded-3xl p-5 sm:p-7 max-w-md w-full text-center space-y-3.5 anim-pop shadow-2xl max-h-[90vh] overflow-y-auto">
         <div id="cel-emoji" class="flex items-center justify-center text-6xl">🎉</div>
         <h3 id="cel-title" class="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400">சபாஷ் செல்லம்!</h3>
         <div id="cel-eq" class="inline-block px-5 py-2 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-2xl sm:text-3xl font-black tabular-nums"></div>
@@ -318,8 +345,8 @@
     <!-- =================================================================== -->
     <!-- CHINNU'S PET & TOY WORLD + DRESS-UP SHOP MODAL                      -->
     <!-- =================================================================== -->
-    <div id="sticker-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-3 sm:p-4">
-      <div class="bg-[var(--card)] border-2 border-amber-500 rounded-3xl p-4 sm:p-6 max-w-2xl w-full max-h-[88vh] overflow-y-auto space-y-4 anim-pop shadow-xl">
+    <div id="sticker-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+      <div class="bg-[var(--card)] border-2 border-amber-500 rounded-3xl p-4 sm:p-6 max-w-2xl w-full max-h-[88vh] overflow-y-auto space-y-4 anim-pop shadow-2xl">
         <div class="flex items-center justify-between gap-2">
           <div>
             <h3 class="text-xl sm:text-2xl font-black">🎁 சின்னுவின் பொம்மை உலகம்</h3>
@@ -1280,6 +1307,7 @@
       document.getElementById('screen-path').classList.add('hidden');
       document.getElementById('screen-play').classList.add('hidden');
       document.getElementById('screen-home').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'instant' });
 
       syncTopCounters();
       renderHomeCharacters();
@@ -1299,6 +1327,7 @@
       document.getElementById('screen-home').classList.add('hidden');
       document.getElementById('screen-play').classList.add('hidden');
       document.getElementById('screen-path').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'instant' });
 
       document.getElementById('path-title').textContent = p.title;
       document.getElementById('path-subtitle-banner').textContent = p.banner;
@@ -1385,6 +1414,7 @@
 
       document.getElementById('screen-path').classList.add('hidden');
       document.getElementById('screen-play').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'instant' });
       document.getElementById('play-back-label').textContent = PATHS[state.path].title;
       syncTopCounters();
       loadRound(0);
