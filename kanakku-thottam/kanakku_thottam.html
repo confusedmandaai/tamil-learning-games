@@ -36,7 +36,8 @@
     }
 
     #celebrate-modal > div,
-    #sticker-modal > div {
+    #sticker-modal > div,
+    #pet-play-modal > div {
       background-color: var(--card);
       color: var(--foreground);
     }
@@ -101,6 +102,30 @@
       65% { transform: translateY(-6px) scale(1.06) rotate(4deg); }
       100% { transform: translateY(0) scale(1); }
     }
+    @keyframes petDance {
+      0% { transform: translateY(0) rotate(0deg) scale(1); }
+      20% { transform: translateY(-14px) rotate(-12deg) scale(1.08); }
+      40% { transform: translateY(0) rotate(12deg) scale(1.04); }
+      60% { transform: translateY(-16px) rotate(-10deg) scale(1.1); }
+      80% { transform: translateY(-4px) rotate(10deg) scale(1.06); }
+      100% { transform: translateY(0) rotate(0deg) scale(1); }
+    }
+    @keyframes petTickle {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-10deg) scale(1.1, 0.92); }
+      40% { transform: rotate(10deg) scale(0.94, 1.1); }
+      60% { transform: rotate(-8deg) scale(1.08, 0.95); }
+      80% { transform: rotate(8deg) scale(0.97, 1.06); }
+    }
+    @keyframes floatUpFade {
+      0% { transform: translate(-50%, 0) scale(0.6); opacity: 0; }
+      20% { transform: translate(-50%, -14px) scale(1.15); opacity: 1; }
+      100% { transform: translate(-50%, -88px) scale(0.9); opacity: 0; }
+    }
+    @keyframes bubbleBob {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-10px) scale(1.06); }
+    }
     @keyframes cardShine {
       0% { transform: translateX(-120%) skewX(-20deg); }
       100% { transform: translateX(220%) skewX(-20deg); }
@@ -117,6 +142,34 @@
     .anim-hop { animation: squirrelHop 0.38s ease-out; }
     .anim-gift { animation: giftWobble 1.6s ease-in-out infinite; }
     .anim-pet-jump { animation: petJump 0.52s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .anim-pet-dance { animation: petDance 0.9s ease-in-out 2; }
+    .anim-pet-tickle { animation: petTickle 0.55s ease-in-out; }
+    .pet-float-fx {
+      position: absolute;
+      pointer-events: none;
+      font-size: 1.75rem;
+      animation: floatUpFade 1s ease-out forwards;
+      z-index: 20;
+    }
+    .pet-bubble-btn {
+      position: absolute;
+      width: 52px;
+      height: 52px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 32% 30%, rgba(255,255,255,0.92), rgba(56,189,248,0.45) 58%, rgba(168,85,247,0.38) 100%);
+      border: 2px solid rgba(255,255,255,0.85);
+      box-shadow: 0 6px 14px rgba(14,165,233,0.28), inset 0 0 10px rgba(255,255,255,0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      cursor: pointer;
+      animation: bubbleBob 2.2s ease-in-out infinite;
+      z-index: 15;
+      transition: transform 0.12s ease;
+    }
+    .pet-bubble-btn:hover { transform: scale(1.14); }
+    .pet-bubble-btn:active { transform: scale(0.82); }
 
     .glossy-card {
       position: relative;
@@ -364,6 +417,66 @@
       </div>
     </div>
 
+    <!-- =================================================================== -->
+    <!-- INTERACTIVE PLAY WITH FRIEND PLAYGROUND MODAL                       -->
+    <!-- =================================================================== -->
+    <div id="pet-play-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-[60] bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+      <div class="bg-[var(--card)] border-2 border-emerald-500 rounded-3xl p-4 sm:p-6 max-w-lg w-full max-h-[92vh] overflow-y-auto space-y-4 anim-pop shadow-2xl">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h3 id="pet-play-title" class="text-lg sm:text-2xl font-black truncate">🎮 நண்பனுடன் விளையாடு!</h3>
+            <p id="pet-play-subtitle" class="text-xs sm:text-sm font-bold text-[var(--muted-foreground)]">நண்பனைத் தொட்டு மகிழ்வி!</p>
+          </div>
+          <button id="btn-close-pet-play" type="button" class="big-btn w-10 h-10 rounded-xl bg-[var(--background)] border border-[var(--border)] font-black text-lg flex items-center justify-center shrink-0" aria-label="மூடு">✕</button>
+        </div>
+
+        <div id="pet-play-stage" class="relative overflow-hidden rounded-3xl border-2 border-emerald-500/40 bg-gradient-to-b from-sky-500/15 via-emerald-500/10 to-amber-500/15 p-4 min-h-[245px] flex flex-col items-center justify-between gap-3 select-none">
+          <div id="pet-play-speech" class="relative z-10 px-4 py-2 rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-sm text-xs sm:text-sm font-extrabold text-center max-w-full">
+            ஹாய் செல்லம்! என்னுடன் விளையாடு!
+          </div>
+
+          <button id="pet-play-avatar" type="button" class="relative z-10 p-0 border-0 bg-transparent cursor-pointer focus:outline-none" title="நண்பனைத் தொடு!"></button>
+
+          <div class="relative z-10 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--card)]/90 border border-[var(--border)] shadow-sm">
+            <span class="text-xs font-black text-[var(--muted-foreground)]">மகிழ்ச்சி:</span>
+            <div id="pet-play-hearts" class="flex items-center gap-1 text-base leading-none"></div>
+          </div>
+
+          <div id="pet-play-fx" class="absolute inset-0 pointer-events-none"></div>
+          <div id="pet-play-bubbles" class="absolute inset-0 pointer-events-none"></div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button id="btn-pet-feed" type="button" class="big-btn py-2.5 px-2 rounded-2xl bg-amber-500/15 border-2 border-amber-500/50 font-black text-xs sm:text-sm flex flex-col items-center gap-0.5">
+            <span class="text-2xl">🍡</span>
+            <span>லட்டு ஊட்டு</span>
+          </button>
+          <button id="btn-pet-tickle" type="button" class="big-btn py-2.5 px-2 rounded-2xl bg-rose-500/15 border-2 border-rose-500/50 font-black text-xs sm:text-sm flex flex-col items-center gap-0.5">
+            <span class="text-2xl">🤗</span>
+            <span>கூச்சம் காட்டு</span>
+          </button>
+          <button id="btn-pet-dance" type="button" class="big-btn py-2.5 px-2 rounded-2xl bg-violet-500/15 border-2 border-violet-500/50 font-black text-xs sm:text-sm flex flex-col items-center gap-0.5">
+            <span class="text-2xl">🎵</span>
+            <span>நடனம் ஆடு</span>
+          </button>
+          <button id="btn-pet-bubbles" type="button" class="big-btn py-2.5 px-2 rounded-2xl bg-sky-500/15 border-2 border-sky-500/50 font-black text-xs sm:text-sm flex flex-col items-center gap-0.5">
+            <span class="text-2xl">🫧</span>
+            <span>குமிழி உடை</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button id="btn-pet-play-buddy" type="button" class="big-btn flex-1 py-2.5 px-4 rounded-2xl font-black text-xs sm:text-sm shadow-sm"></button>
+          <button id="btn-pet-play-done" type="button" class="big-btn py-2.5 px-4 rounded-2xl bg-[var(--background)] border-2 border-[var(--border)] font-black text-xs sm:text-sm">⬅️ திரும்பு</button>
+        </div>
+
+        <div id="pet-play-switcher-wrap" class="hidden pt-2 border-t border-[var(--border)] space-y-2">
+          <div class="text-xs font-extrabold text-[var(--muted-foreground)]">🐾 உன் மற்ற நண்பர்கள் (மாற்றி விளையாடு):</div>
+          <div id="pet-play-switcher" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <script>
@@ -424,7 +537,17 @@
         tryAgain: () => {
           tone(310, 0.14, 'sine', 0.11, 0);
           tone(265, 0.16, 'sine', 0.11, 0.12);
-        }
+        },
+        giggle: () => {
+          tone(587.33, 0.08, 'sine', 0.12, 0);
+          tone(739.99, 0.08, 'sine', 0.12, 0.08);
+          tone(880.0, 0.11, 'sine', 0.13, 0.16);
+        },
+        dance: () => {
+          const notes = [523.25, 659.25, 783.99, 659.25, 880.0, 1046.5];
+          notes.forEach((n, idx) => tone(n, 0.13, 'triangle', 0.14, idx * 0.12));
+        },
+        bubble: (i = 0) => tone(680 + i * 75, 0.09, 'sine', 0.13)
       };
     })();
 
@@ -1001,6 +1124,24 @@
       return getCompletedLevelsCount() + getUnlockedSuperPetsCount();
     }
 
+    function getUnlockedPetIds() {
+      const ids = [];
+      const done = getCompletedLevelsCount();
+      SUPER_PETS_3D.forEach(sp => {
+        if (done >= sp.reqLevels) ids.push(sp.id);
+      });
+      ['add', 'sub', 'mul', 'div'].forEach(pk => {
+        state.completed[pk].forEach((ok, idx) => {
+          if (ok) ids.push(getLevelPetId(pk, idx));
+        });
+      });
+      return ids;
+    }
+
+    function isPetUnlocked(petId) {
+      return getUnlockedPetIds().includes(petId);
+    }
+
     function getLevelPetId(pathKey, lvlIdx) {
       return LEVEL_PETS[pathKey][lvlIdx];
     }
@@ -1086,8 +1227,9 @@
           const info = getPetInfo(state.activeBuddy);
           bBtn.classList.remove('hidden');
           bBtn.innerHTML = `
-            ${renderPetVisual(state.activeBuddy, 68, false)}
+            ${renderPetVisual(state.activeBuddy, 60, false)}
             <span class="text-[10px] font-black text-emerald-700 dark:text-emerald-300 mt-0.5 truncate max-w-full">${info.name}</span>
+            <span class="text-[9px] font-extrabold text-sky-600 dark:text-sky-400 leading-none">🎮 விளையாடு</span>
           `;
         } else {
           bBtn.classList.add('hidden');
@@ -1164,7 +1306,10 @@
                     </button>
                     <div class="text-xs font-black leading-tight">${sp.name}</div>
                     ${got
-                      ? `<button type="button" data-set-buddy="${sp.id}" class="set-buddy-btn big-btn w-full py-1 px-2 rounded-xl text-[11px] font-black ${isBuddy ? 'bg-emerald-600 text-white' : 'bg-amber-500/20 text-amber-800 dark:text-amber-200 border border-amber-500/50'}">${isBuddy ? '⭐ என் நண்பன்!' : 'நண்பனாக்கு'}</button>`
+                      ? `<div class="space-y-1">
+                           <button type="button" data-play-pet="${sp.id}" class="open-pet-play-btn big-btn w-full py-1 px-2 rounded-xl text-[11px] font-black bg-emerald-600 text-white shadow-sm">🎮 விளையாடு</button>
+                           <button type="button" data-set-buddy="${sp.id}" class="set-buddy-btn big-btn w-full py-1 px-2 rounded-xl text-[10px] font-black ${isBuddy ? 'bg-amber-500 text-white' : 'bg-amber-500/20 text-amber-800 dark:text-amber-200 border border-amber-500/50'}">${isBuddy ? '⭐ முகப்பு நண்பன்' : 'நண்பனாக்கு'}</button>
+                         </div>`
                       : `<div class="text-[10px] font-extrabold text-amber-700 dark:text-amber-300">${sp.reqLevels} நிலை முடி!</div>`
                     }
                   </div>
@@ -1191,7 +1336,10 @@
                 <div class="text-xs font-black leading-tight">${got ? pet.name : '🎁 பரிசு நண்பன்'}</div>
                 <div class="text-[10px] font-bold text-[var(--muted-foreground)]">${p.title.split(' ')[1]} · நிலை ${idx + 1}</div>
                 ${got
-                  ? `<button type="button" data-set-buddy="${petId}" class="set-buddy-btn big-btn w-full py-1 px-2 rounded-xl text-[11px] font-black ${isBuddy ? 'bg-emerald-600 text-white' : 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/40'}">${isBuddy ? '⭐ என் நண்பன்!' : 'நண்பனாக்கு'}</button>`
+                  ? `<div class="space-y-1">
+                       <button type="button" data-play-pet="${petId}" class="open-pet-play-btn big-btn w-full py-1 px-2 rounded-xl text-[11px] font-black bg-emerald-600 text-white shadow-sm">🎮 விளையாடு</button>
+                       <button type="button" data-set-buddy="${petId}" class="set-buddy-btn big-btn w-full py-1 px-2 rounded-xl text-[10px] font-black ${isBuddy ? 'bg-amber-500 text-white' : 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/40'}">${isBuddy ? '⭐ முகப்பு நண்பன்' : 'நண்பனாக்கு'}</button>
+                     </div>`
                   : `<div class="text-[10px] font-extrabold text-amber-600 dark:text-amber-400">விளையாடித் திற!</div>`
                 }
               </div>
@@ -1208,11 +1356,19 @@
 
         container.querySelectorAll('.pet-play-btn').forEach(btn => {
           btn.addEventListener('click', () => {
-            btn.classList.remove('anim-pet-jump');
+            const pid = btn.dataset.petTap;
+            if (isPetUnlocked(pid)) {
+              openPetPlayground(pid);
+              return;
+            }
+            btn.classList.remove('anim-wiggle');
             void btn.offsetWidth;
-            btn.classList.add('anim-pet-jump');
-            SoundFX.pop(6);
+            btn.classList.add('anim-wiggle');
+            SoundFX.tryAgain();
           });
+        });
+        container.querySelectorAll('.open-pet-play-btn').forEach(btn => {
+          btn.addEventListener('click', () => openPetPlayground(btn.dataset.playPet));
         });
         container.querySelectorAll('.set-buddy-btn').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -1300,10 +1456,245 @@
       }
     }
 
+    // =========================================================================
+    // 4B. INTERACTIVE PLAY WITH FRIEND PLAYGROUND
+    // =========================================================================
+    const petPlayState = {
+      petId: null,
+      hearts: 0,
+      bubblesLeft: 0
+    };
+
+    const PET_PLAY_LINES = {
+      greet: [
+        'ஹாய் செல்லம்! என்னுடன் விளையாடு! 🌟',
+        'வந்துட்டியா நண்பா! ரொம்ப சந்தோஷம்! 🎉',
+        'நாம இப்போ ஜாலியா விளையாடலாம்! 🐾'
+      ],
+      feed: [
+        'ஆஹா! லட்டு சூப்பர் சுவை! 😋🍡',
+        'நம் நம்! இன்னும் கொஞ்சம் வேணும்! 🥭✨',
+        'வயிறு நிரம்பிடுச்சு! நன்றி செல்லம்! 💖'
+      ],
+      tickle: [
+        'ஹிஹிஹி! கூச்சமா இருக்கு! 😂💖',
+        'அடடா! சிரிப்பு வருது! ஹாஹா! 😆✨',
+        'இன்னும் கொஞ்சம் தடவிக்கொடு! 🥰'
+      ],
+      dance: [
+        'டான்ஸ் போடலாம்! தகதிமி தாம்! 🎵💃',
+        'இசை சூப்பர்! என் கூட ஆடு! 🎶✨',
+        'வாவ்! நாம சூப்பர் டான்சர்ஸ்! 🌟🎵'
+      ],
+      tap: [
+        'வாவ்! நான் மேலே தாவிட்டேன்! ⭐',
+        'ஹை ஃபைவ் நண்பா! 🙌💖',
+        'நீ ரொம்ப அன்பான நண்பன்! 🥰'
+      ],
+      bubblesStart: '🫧 எல்லா குமிழிகளையும் தொட்டு உடை!',
+      bubblePop: 'பாப்! சூப்பர்! ✨🫧',
+      bubblesDone: '🎉 எல்லா குமிழிகளையும் உடைச்சிட்டாய்! சூப்பர்!'
+    };
+
+    function pickRand(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function openPetPlayground(petId) {
+      const info = getPetInfo(petId);
+      if (!info) return;
+      petPlayState.petId = petId;
+      petPlayState.hearts = 0;
+      petPlayState.bubblesLeft = 0;
+      document.getElementById('pet-play-bubbles').innerHTML = '';
+      document.getElementById('pet-play-fx').innerHTML = '';
+      renderPetPlayground(pickRand(PET_PLAY_LINES.greet));
+      document.getElementById('pet-play-modal').classList.remove('hidden');
+      SoundFX.pop(5);
+    }
+
+    function closePetPlayground() {
+      document.getElementById('pet-play-modal').classList.add('hidden');
+      document.getElementById('pet-play-bubbles').innerHTML = '';
+    }
+
+    function renderPetPlayground(speechText) {
+      const info = getPetInfo(petPlayState.petId);
+      if (!info) return;
+      document.getElementById('pet-play-title').textContent = `🎮 ${info.name} உடன் விளையாடு!`;
+      document.getElementById('pet-play-subtitle').textContent = info.is3D
+        ? '✨ 3D மாய சூப்பர் நண்பன் — தொட்டு, ஊட்டி, நடனம் ஆடி மகிழ்!'
+        : '🐾 தொட்டு, லட்டு ஊட்டி, குமிழி உடைத்து மகிழ்!';
+      if (speechText) {
+        document.getElementById('pet-play-speech').textContent = speechText;
+      }
+
+      const avatar = document.getElementById('pet-play-avatar');
+      avatar.innerHTML = renderPetVisual(petPlayState.petId, 124, false);
+
+      renderPetHearts();
+
+      const buddyBtn = document.getElementById('btn-pet-play-buddy');
+      const isBuddy = state.activeBuddy === petPlayState.petId;
+      buddyBtn.textContent = isBuddy ? '⭐ என் முகப்பு நண்பன்!' : '⭐ என் நண்பனாக்கு (முகப்பில் வை)';
+      buddyBtn.className = `big-btn flex-1 py-2.5 px-4 rounded-2xl font-black text-xs sm:text-sm shadow-sm ${
+        isBuddy ? 'bg-amber-500 text-white' : 'bg-emerald-600 text-white'
+      }`;
+
+      const unlocked = getUnlockedPetIds();
+      const swWrap = document.getElementById('pet-play-switcher-wrap');
+      const sw = document.getElementById('pet-play-switcher');
+      if (unlocked.length > 1) {
+        swWrap.classList.remove('hidden');
+        sw.innerHTML = unlocked.map(pid => {
+          const pInfo = getPetInfo(pid);
+          const active = pid === petPlayState.petId;
+          return `
+            <button type="button" data-switch-pet="${pid}" class="pet-switch-btn big-btn px-2.5 py-1.5 rounded-xl border-2 text-xs font-black flex items-center gap-1.5 ${
+              active ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-[var(--background)] border-[var(--border)]'
+            }">
+              <span>${pInfo ? pInfo.name : pid}</span>
+            </button>
+          `;
+        }).join('');
+        sw.querySelectorAll('.pet-switch-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            openPetPlayground(btn.dataset.switchPet);
+          });
+        });
+      } else {
+        swWrap.classList.add('hidden');
+      }
+    }
+
+    function renderPetHearts() {
+      const wrap = document.getElementById('pet-play-hearts');
+      wrap.innerHTML = Array.from({ length: 5 }, (_, i) =>
+        `<span>${i < petPlayState.hearts ? '❤️' : '🤍'}</span>`
+      ).join('');
+    }
+
+    function triggerPetAnim(animClass) {
+      const av = document.getElementById('pet-play-avatar');
+      av.classList.remove('anim-pet-jump', 'anim-pet-dance', 'anim-pet-tickle');
+      void av.offsetWidth;
+      av.classList.add(animClass);
+    }
+
+    function spawnPetStageFx(emojis, count = 4) {
+      const layer = document.getElementById('pet-play-fx');
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'pet-float-fx';
+        el.textContent = emojis[i % emojis.length];
+        el.style.left = `${30 + Math.random() * 40}%`;
+        el.style.top = `${42 + Math.random() * 24}%`;
+        el.style.animationDelay = `${i * 0.08}s`;
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 1150);
+      }
+    }
+
+    function bumpPetHappiness() {
+      petPlayState.hearts++;
+      if (petPlayState.hearts >= 5) {
+        petPlayState.hearts = 5;
+        renderPetHearts();
+        SoundFX.success();
+        launchConfetti(42);
+        document.getElementById('pet-play-speech').textContent = '🎉 முழு மகிழ்ச்சி! நாம எப்போதும் பெஸ்ட் ஃப்ரெண்ட்ஸ்! 💖';
+        setTimeout(() => {
+          petPlayState.hearts = 0;
+          renderPetHearts();
+        }, 1800);
+      } else {
+        renderPetHearts();
+      }
+    }
+
+    function doPetAction(kind) {
+      if (!petPlayState.petId) return;
+      if (kind === 'feed') {
+        triggerPetAnim('anim-pet-jump');
+        SoundFX.munch(0);
+        setTimeout(() => SoundFX.munch(1), 130);
+        spawnPetStageFx(['🍡', '🟠', '😋', '✨'], 4);
+        document.getElementById('pet-play-speech').textContent = pickRand(PET_PLAY_LINES.feed);
+        bumpPetHappiness();
+      } else if (kind === 'tickle') {
+        triggerPetAnim('anim-pet-tickle');
+        SoundFX.giggle();
+        spawnPetStageFx(['💖', '😂', '✨', '💕'], 5);
+        document.getElementById('pet-play-speech').textContent = pickRand(PET_PLAY_LINES.tickle);
+        bumpPetHappiness();
+      } else if (kind === 'dance') {
+        triggerPetAnim('anim-pet-dance');
+        SoundFX.dance();
+        spawnPetStageFx(['🎵', '🎶', '⭐', '✨', '💃'], 6);
+        launchConfetti(20);
+        document.getElementById('pet-play-speech').textContent = pickRand(PET_PLAY_LINES.dance);
+        bumpPetHappiness();
+      } else if (kind === 'tap') {
+        triggerPetAnim('anim-pet-jump');
+        SoundFX.pop(6);
+        spawnPetStageFx(['💖', '⭐', '✨'], 3);
+        document.getElementById('pet-play-speech').textContent = pickRand(PET_PLAY_LINES.tap);
+        bumpPetHappiness();
+      } else if (kind === 'bubbles') {
+        spawnPetBubbles();
+      }
+    }
+
+    function spawnPetBubbles() {
+      const layer = document.getElementById('pet-play-bubbles');
+      layer.innerHTML = '';
+      const spots = [
+        { left: '12%', top: '24%' },
+        { left: '78%', top: '22%' },
+        { left: '10%', top: '60%' },
+        { left: '80%', top: '58%' },
+        { left: '26%', top: '72%' },
+        { left: '66%', top: '72%' }
+      ];
+      petPlayState.bubblesLeft = spots.length;
+      document.getElementById('pet-play-speech').textContent = PET_PLAY_LINES.bubblesStart;
+      SoundFX.pop(3);
+
+      spots.forEach((pos, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pet-bubble-btn';
+        b.style.left = pos.left;
+        b.style.top = pos.top;
+        b.style.animationDelay = `${idx * 0.25}s`;
+        b.style.pointerEvents = 'auto';
+        b.setAttribute('aria-label', 'குமிழி உடை');
+        b.textContent = '🫧';
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          SoundFX.bubble(idx);
+          b.remove();
+          petPlayState.bubblesLeft--;
+          triggerPetAnim('anim-pet-jump');
+          spawnPetStageFx(['✨', '⭐'], 2);
+          if (petPlayState.bubblesLeft <= 0) {
+            document.getElementById('pet-play-speech').textContent = PET_PLAY_LINES.bubblesDone;
+            SoundFX.success();
+            launchConfetti(32);
+            bumpPetHappiness();
+          } else {
+            document.getElementById('pet-play-speech').textContent = `${PET_PLAY_LINES.bubblePop} (இன்னும் ${petPlayState.bubblesLeft})`;
+          }
+        });
+        layer.appendChild(b);
+      });
+    }
+
     function showHome() {
       TamilVoice.stop();
       document.getElementById('celebrate-modal').classList.add('hidden');
       document.getElementById('sticker-modal').classList.add('hidden');
+      document.getElementById('pet-play-modal').classList.add('hidden');
       document.getElementById('screen-path').classList.add('hidden');
       document.getElementById('screen-play').classList.add('hidden');
       document.getElementById('screen-home').classList.remove('hidden');
@@ -1678,25 +2069,40 @@
           ? `
             <div class="mt-2.5 rounded-2xl p-3 bg-gradient-to-br from-amber-500/20 to-yellow-500/15 border-2 border-amber-400 glossy-card space-y-1.5 anim-pop">
               <div class="text-xs font-black text-amber-700 dark:text-amber-300">✨ போனஸ்! மாய 3D சூப்பர் நண்பர் திறந்தான்!</div>
-              ${renderPetVisual(newlyUnlockedSuper.id, 92, false)}
+              <button id="btn-play-super-img" type="button" class="block mx-auto p-0 border-0 bg-transparent cursor-pointer">${renderPetVisual(newlyUnlockedSuper.id, 92, false)}</button>
               <div class="text-base font-black">${newlyUnlockedSuper.name}</div>
+              <button id="btn-play-super-now" type="button" class="big-btn w-full py-2 px-4 rounded-xl bg-amber-600 text-white text-xs sm:text-sm font-black shadow-sm">
+                🎮 ${newlyUnlockedSuper.name} உடன் விளையாடு!
+              </button>
             </div>
           `
           : '';
 
         badgeBox.innerHTML = `
-          <div class="rounded-2xl p-4 bg-emerald-500/12 border-2 border-emerald-400 glossy-card space-y-2 anim-pop">
+          <div class="rounded-2xl p-4 bg-emerald-500/12 border-2 border-emerald-400 glossy-card space-y-2.5 anim-pop">
             <div class="text-xs font-black text-emerald-700 dark:text-emerald-300">
               ${isNewPet ? '🎁 புதிய பொம்மை நண்பன்!' : '⭐ உன் பொம்மை நண்பன்!'}
             </div>
-            <div class="anim-pet-jump">${renderPetVisual(petId, 96, false)}</div>
+            <button id="btn-play-pet-img" type="button" class="anim-pet-jump block mx-auto p-0 border-0 bg-transparent cursor-pointer">${renderPetVisual(petId, 96, false)}</button>
             <div class="text-lg font-black">${pet.name}</div>
-            <button id="btn-adopt-now" type="button" class="big-btn px-4 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-black shadow-sm">
-              ${state.activeBuddy === petId ? '⭐ என் நண்பனாக்கியாச்சு!' : '⭐ என் நண்பனாக்கு (முகப்பில் வரும்!)'}
-            </button>
+            <div class="flex flex-col sm:flex-row gap-2 justify-center pt-0.5">
+              <button id="btn-play-pet-now" type="button" class="big-btn flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-black shadow-sm">
+                🎮 ${pet.name} உடன் விளையாடு!
+              </button>
+              <button id="btn-adopt-now" type="button" class="big-btn px-3.5 py-2.5 rounded-xl bg-[var(--background)] border-2 border-emerald-500/60 text-xs font-black shadow-sm">
+                ${state.activeBuddy === petId ? '⭐ முகப்பு நண்பன்!' : '⭐ முகப்பில் வை'}
+              </button>
+            </div>
           </div>
           ${superRevealHtml}
         `;
+
+        document.getElementById('btn-play-pet-now').addEventListener('click', () => openPetPlayground(petId));
+        document.getElementById('btn-play-pet-img').addEventListener('click', () => openPetPlayground(petId));
+        if (newlyUnlockedSuper) {
+          document.getElementById('btn-play-super-now').addEventListener('click', () => openPetPlayground(newlyUnlockedSuper.id));
+          document.getElementById('btn-play-super-img').addEventListener('click', () => openPetPlayground(newlyUnlockedSuper.id));
+        }
 
         const adoptBtn = document.getElementById('btn-adopt-now');
         adoptBtn.addEventListener('click', () => {
@@ -1704,7 +2110,7 @@
           saveProgress();
           renderHomeCharacters();
           SoundFX.pop(6);
-          adoptBtn.textContent = '⭐ என் நண்பனாக்கியாச்சு!';
+          adoptBtn.textContent = '⭐ முகப்பு நண்பன்!';
         });
 
         celSub.textContent = `மொத்தம் +${earnedLaddus} லட்டு கிடைத்தது! (இப்போ ${state.stars} 🟠 லட்டு இருக்கு!)`;
@@ -2557,12 +2963,30 @@
       TamilVoice.play('home_4paths');
     });
     document.getElementById('home-buddy-btn').addEventListener('click', () => {
-      const b = document.getElementById('home-buddy-btn');
-      b.classList.remove('anim-pet-jump');
-      void b.offsetWidth;
-      b.classList.add('anim-pet-jump');
-      SoundFX.pop(6);
-      launchConfetti(14);
+      if (state.activeBuddy && getPetInfo(state.activeBuddy)) {
+        openPetPlayground(state.activeBuddy);
+      }
+    });
+    document.getElementById('btn-close-pet-play').addEventListener('click', closePetPlayground);
+    document.getElementById('btn-pet-play-done').addEventListener('click', closePetPlayground);
+    document.getElementById('pet-play-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'pet-play-modal') closePetPlayground();
+    });
+    document.getElementById('pet-play-avatar').addEventListener('click', () => doPetAction('tap'));
+    document.getElementById('btn-pet-feed').addEventListener('click', () => doPetAction('feed'));
+    document.getElementById('btn-pet-tickle').addEventListener('click', () => doPetAction('tickle'));
+    document.getElementById('btn-pet-dance').addEventListener('click', () => doPetAction('dance'));
+    document.getElementById('btn-pet-bubbles').addEventListener('click', () => doPetAction('bubbles'));
+    document.getElementById('btn-pet-play-buddy').addEventListener('click', () => {
+      if (!petPlayState.petId) return;
+      state.activeBuddy = petPlayState.petId;
+      saveProgress();
+      SoundFX.success();
+      renderHomeCharacters();
+      if (!document.getElementById('sticker-modal').classList.contains('hidden')) {
+        renderRewardModal();
+      }
+      renderPetPlayground('⭐ யே! நான் இப்போ முகப்பில் சின்னு பக்கத்துல இருப்பேன்!');
     });
     document.getElementById('btn-open-stickers').addEventListener('click', () => openStickerModal('pets'));
     document.getElementById('btn-open-shop').addEventListener('click', () => openStickerModal('shop'));
