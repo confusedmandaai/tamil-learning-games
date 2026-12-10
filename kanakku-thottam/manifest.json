@@ -1,0 +1,19 @@
+{
+  "name": "கணக்குத் தோட்டம் — சின்னு அணிலின் கணக்கு விளையாட்டு",
+  "short_name": "கணக்குத் தோட்டம்",
+  "description": "தமிழ் குழந்தைகளுக்கான கூட்டல், கழித்தல், பெருக்கல், வகுத்தல் விளையாட்டு.",
+  "start_url": "./kanakku_thottam.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#16a34a",
+  "lang": "ta",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%2316a34a'/%3E%3Ctext x='64' y='92' text-anchor='middle' font-size='78'%3E%F0%9F%90%BF%EF%B8%8F%3C/text%3E%3C/svg%3E",
+      "sizes": "128x128",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
