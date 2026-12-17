@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kanakku-thottam-v3';
+const CACHE_NAME = 'kanakku-thottam-v4';
 const ASSETS = [
   './',
   './index.html',
