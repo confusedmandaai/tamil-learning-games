@@ -1,9 +1,14 @@
-const CACHE_NAME = 'kanakku-thottam-v4';
+const CACHE_NAME = 'kanakku-thottam-v5';
 const ASSETS = [
   './',
   './index.html',
   './kanakku_thottam.html',
   './manifest.json',
+  './art/village-map.webp',
+  './art/scene-add.webp',
+  './art/scene-sub.webp',
+  './art/scene-mul.webp',
+  './art/scene-div.webp',
   './audio/common.js',
   './audio/add.js',
   './audio/sub.js',
